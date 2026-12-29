@@ -1,0 +1,20 @@
+{
+  "name": "figure-tools",
+  "interface": {
+    "displayName": "Figure Tools"
+  },
+  "plugins": [
+    {
+      "name": "figure-price-check",
+      "source": {
+        "source": "local",
+        "path": "./plugins/figure-price-check"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "figure-price-check",
+  "version": "0.1.0",
+  "description": "Compare collectible figure prices, stock and editions. Save observations and verify new shops in a local catalogue.",
+  "author": {
+    "name": "LucianoAdonis"
+  },
+  "repository": "https://github.com/LucianoAdonis/figure-price-check",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Figure Price Check",
+        "shortDescription": "Compare figure listings and keep a local price history."
+      }
+    }
+  }
+}

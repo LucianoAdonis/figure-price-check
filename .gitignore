@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.db*
+*.sqlite*
+*.csv
+*.xlsx
+.env*
+.DS_Store
+*.log
+local/
+.venv/
+
+
+.ruff_cache/

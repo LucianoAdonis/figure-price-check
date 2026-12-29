@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figure Price Check"
+  short_description: "Compare figure prices, editions and stock by JAN or MFC"
+  default_prompt: "Use $figure-price-check to compare the exact edition across stores and separate available new and used offers from sold prices."

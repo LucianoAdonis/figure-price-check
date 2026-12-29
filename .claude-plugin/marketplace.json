@@ -1,0 +1,16 @@
+{
+  "name": "figure-tools",
+  "owner": {
+    "name": "LucianoAdonis"
+  },
+  "plugins": [
+    {
+      "name": "figure-price-check",
+      "source": "./plugins/figure-price-check",
+      "description": "Compare collectible figure prices, stock and editions. Save observations and verify new shops in a local catalogue."
+    }
+  ],
+  "metadata": {
+    "description": "Independent tools for comparing collectible figures and model kits."
+  }
+}
