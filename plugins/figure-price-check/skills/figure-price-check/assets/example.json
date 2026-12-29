@@ -1,0 +1,65 @@
+{
+  "generated": "2026-01-15T12:00:00Z",
+  "context": "Fictional sample for testing the viewer. All stores and prices are illustrative.",
+  "items": [
+    {
+      "title": "Orbit Workshop / Survey Mech 01 / 1:100",
+      "category": "Mecha",
+      "status": "Search",
+      "route": "barcode",
+      "jan": "0000000000017",
+      "checks": [
+        {
+          "store": "Sample East",
+          "condition": "new",
+          "stock": "in_stock",
+          "quality": "matched",
+          "price": 129.95,
+          "currency": "USD",
+          "date": "2026-01-15",
+          "url": "https://east.example/products/survey"
+        },
+        {
+          "store": "Sample West",
+          "condition": "preowned",
+          "stock": "in_stock",
+          "quality": "matched",
+          "price": 86,
+          "currency": "USD",
+          "date": "2026-01-15",
+          "url": "https://west.example/products/survey"
+        },
+        {
+          "store": "Sample South",
+          "condition": "new",
+          "stock": "sold_out",
+          "date": "2026-01-15",
+          "url": "https://south.example/products/survey"
+        }
+      ]
+    },
+    {
+      "title": "Orbit Workshop / Survey Mech 02 / Explorer edition",
+      "status": "Search",
+      "checks": [
+        {
+          "store": "Sample East",
+          "condition": "new",
+          "stock": "candidate",
+          "quality": "title",
+          "price": 14800,
+          "currency": "JPY",
+          "date": "2026-01-15",
+          "url": "https://east.example/products/explorer",
+          "note": "Check the accessories and edition."
+        }
+      ]
+    },
+    {
+      "title": "Orbit Workshop / Hangar display stand",
+      "status": "Search",
+      "route": "missing",
+      "checks": []
+    }
+  ]
+}

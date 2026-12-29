@@ -16,3 +16,5 @@ Claude Code command for the marketplace
 ```text
 /plugin install figure-price-check --marketplace LucianoAdonis/figure-price-check
 ```
+
+See the [output guide](skills/figure-price-check/references/output.md) for an offline HTML artifact, an Excel-only report or a short answer in chat.

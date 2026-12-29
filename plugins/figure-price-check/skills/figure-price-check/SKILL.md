@@ -1,6 +1,6 @@
 ---
 name: figure-price-check
-description: Research prices and stock for collectible figures, figma, scale figures, mecha and model kits from a name, JAN/EAN/UPC, public listing or MyFigureCollection ID/export. Compare exact editions, used versus new, retailer offers versus completed sales and optional landed replacement estimates. Úsala para cotizar figuras o actualizar referencias de mercado de MFC.
+description: Research prices and stock for collectible figures, figma, scale figures, mecha and model kits from a name, JAN/EAN/UPC, public listing or MyFigureCollection ID/export. Compare exact editions, used versus new, retailer offers versus completed sales and optional landed replacement estimates. Render interactive comparison artifacts or Excel-only price reports. Úsala para cotizar figuras o actualizar referencias de mercado de MFC.
 ---
 
 # Figure Price Check
@@ -26,9 +26,11 @@ A single barcode search result is a candidate. Verify the title, version, availa
 
 When the question asks for the market, resale, a different store or more coverage, use web search beyond the helper. Search exact identifiers and local-language model names. Include dated sold listings with URLs and stated condition for resale, separating asking prices. Remove duplicate URLs, mismatched editions and multi-item lots. Give the range and sample size for each comparable group. A single result is a reference point. Note missing evidence rather than extrapolating to the whole collection.
 
-For a batch, deduplicate by release, space requests to each store, reuse recent observations and stop on rate limits or access challenges. Record coverage and unresolved rows. Do not attempt to bypass restrictions.
+For an export or collection-wide request, run [batch.py and the review workflow](references/batch.md). Preserve every status and separate units from distinct entries. For a batch, deduplicate by release, space requests to each store, reuse recent observations and stop on rate limits or access challenges. Record coverage and unresolved rows. Do not attempt to bypass restrictions.
 
 ## Report
+
+Follow [output selection and rendering](references/output.md). For comparisons and collection reports, default to a self-contained HTML view. Use its content for an HTML artifact if supported. For a quick chat answer keep it brief. If the user requests Excel only, make just the .xlsx workbook. If they request both, generate them from one set of evidence. Never publish private results or write a report inside the plugin.
 
 Give a compact comparison with the date, exact item, source URL, original currency, price, availability, condition and relevant uncertainty. Rank only equivalent offers on the same cost basis. If converting, cite a dated rate and keep the original. Include freight, taxes and fees only once. A provisional allowance applies only to unknown costs. Keep purchase history, replacement estimates and resale proceeds distinct. Do not overwrite a personal valuation or commit to a purchase on the strength of a match.
 

@@ -148,7 +148,11 @@ def parse_page(store, code, body, expect=()):
                 "pre owned": "preowned",
                 "pre-owned": "preowned",
             }.get(label, "unspecified")
-            if kind == "sold-out":
+            if kind == "release":
+                continue  # Release date badge, not a second offer.
+            if kind == "pre-order":
+                add("unspecified", "preorder")
+            elif kind == "sold-out":
                 add(cond, "sold_out")
             elif (kind, cond) in [("brand-new", "new"), ("pre-owned", "preowned")]:
                 prices = re.findall(
@@ -207,6 +211,11 @@ def parse_page(store, code, body, expect=()):
             if len(ps) != 1:
                 raise Unclear("No unique current price.")
             add("unspecified", "in_stock", ps[0])
+        elif tag in ("pre-order", "preorder", "pre-order closed", "preorder closed"):
+            add(
+                "unspecified",
+                "preorder_closed" if tag.endswith("closed") else "preorder",
+            )
         elif tag in ("sold out", "out of stock"):
             add("unspecified", "sold_out")
         else:

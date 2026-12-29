@@ -12,3 +12,10 @@ local/
 
 
 .ruff_cache/
+
+# Local collection snapshots and generated exports
+report.json
+cache/
+*.html
+!plugins/figure-price-check/skills/figure-price-check/assets/results.html
+*.ndjson

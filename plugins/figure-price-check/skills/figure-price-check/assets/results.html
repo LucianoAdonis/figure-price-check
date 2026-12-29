@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Figure Price Check / Results</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #17233b;
+      --light: #5b6578;
+      --lime: #c9fa9d;
+      --paper: #f3f4f7;
+      --line: #d9dfe7;
+      --green: #116749;
+      --blue: #3547a8;
+    }
+    body {
+      font:
+        15px/1.48 system-ui,
+        sans-serif;
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    main,
+    .wrap {
+      width: min(1200px, 92%);
+      margin: auto;
+    }
+    header {
+      background: var(--ink);
+      color: white;
+      padding: 16px 0 18px;
+    }
+    nav,
+    .flex,
+    .meter,
+    .tools,
+    .keys,
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    nav,
+    .flex {
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 720;
+      letter-spacing: -0.4px;
+    }
+    nav {
+      padding-bottom: 17px;
+      border-bottom: 1px solid #ffffff27;
+    }
+    nav small,
+    header p {
+      color: #c2cbdf;
+    }
+    h1 {
+      overflow-wrap: anywhere;
+      font-size: clamp(29px, 4.6vw, 52px);
+      margin: 18px 0 5px;
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+    }
+    header p {
+      margin: 6px 0 16px;
+      max-width: 760px;
+    }
+    .meter {
+      gap: 0;
+      align-items: start;
+    }
+    .metric {
+      padding: 0 28px;
+      border-left: 1px solid #ffffff36;
+    }
+    .metric:first-child {
+      padding-left: 0;
+      border: 0;
+    }
+    .metric strong {
+      display: block;
+      font-size: 29px;
+      font-weight: 650;
+      color: var(--lime);
+      letter-spacing: -0.04em;
+    }
+    .metric span {
+      font-size: 13px;
+      color: #d0d7e6;
+    }
+    .tools {
+      display: grid;
+      grid-template-columns: 2.2fr repeat(4, 1fr);
+      gap: 12px;
+      align-items: end;
+      padding-top: 22px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 650;
+      min-width: 0;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      font-size: 14px;
+      border: 1px solid #cdd4e0;
+      border-radius: 9px;
+      color: var(--ink);
+      background: white;
+      padding: 10px 11px;
+      min-height: 42px;
+    }
+    label input,
+    label select {
+      display: block;
+      width: 100%;
+      font-weight: 450;
+      margin-top: 5px;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button:hover,
+    button[aria-pressed="true"] {
+      background: var(--ink);
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    :focus-visible {
+      outline: 3px solid #768af6;
+      outline-offset: 2px;
+    }
+    .actions {
+      margin: 15px 0;
+      justify-content: space-between;
+    }
+    .keys {
+      gap: 6px;
+    }
+    .keys button {
+      font-size: 13px;
+      padding: 7px 12px;
+      min-height: 34px;
+      border-radius: 18px;
+    }
+    a {
+      color: var(--blue);
+      text-underline-offset: 3px;
+      font-weight: 600;
+    }
+    small {
+      font-size: 12px;
+      color: var(--light);
+    }
+    .row {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .row[open] {
+      border-color: #a4aec8;
+    }
+    summary {
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    .row > summary,
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(0, 2.25fr) repeat(
+          3,
+          minmax(115px, 0.73fr)
+        ) 26px;
+      gap: 15px;
+      align-items: center;
+      padding: 16px 20px;
+    }
+    .columns {
+      padding-block: 8px 0;
+      color: var(--light);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .row > summary:hover {
+      background: #f9fbff;
+    }
+    h2 {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      margin: 5px 0;
+      overflow-wrap: anywhere;
+    }
+    .flag,
+    .code,
+    .chip {
+      font:
+        600 11px/1.5 ui-monospace,
+        monospace;
+    }
+    .flag,
+    .chip {
+      display: inline-block;
+      border-radius: 5px;
+      padding: 2px 7px;
+      color: #5a6275;
+      background: #edf0f5;
+    }
+    .ok {
+      color: var(--green);
+      background: #def5e8;
+    }
+    .warn {
+      color: #87500b;
+      background: #fdf0d7;
+    }
+    .guide {
+      color: #51419a;
+      background: #eeebff;
+    }
+    .code {
+      color: var(--light);
+      margin-left: 8px;
+    }
+    .amount {
+      font-size: 16px;
+      letter-spacing: -0.03em;
+    }
+    .amount small {
+      display: block;
+      font-weight: 450;
+      letter-spacing: 0;
+    }
+    .empty {
+      font-weight: 400;
+      color: #a0a7b3;
+    }
+    .plus {
+      color: var(--blue);
+      height: 26px;
+      background: #f0f3fc;
+      border-radius: 50%;
+      text-align: center;
+      font-size: 18px;
+    }
+    .plus:before {
+      content: "+";
+    }
+    .row[open] .plus:before {
+      content: "−";
+    }
+    .panel {
+      background: #f9fafc;
+      border-top: 1px solid var(--line);
+      padding: 15px 20px;
+    }
+    .offer {
+      display: grid;
+      grid-template-columns: 1.1fr 3fr 1.2fr 1.15fr;
+      gap: 14px;
+      border-top: 1px solid var(--line);
+      align-items: center;
+      margin-top: 10px;
+      padding: 11px 0 2px;
+      overflow-wrap: anywhere;
+    }
+    .offer small {
+      display: block;
+    }
+    #context {
+      border-left: 3px solid var(--blue);
+      padding: 0 14px;
+      font-size: 13px;
+      color: #404d64;
+      margin: 16px 0;
+    }
+    #context:empty {
+      display: none;
+    }
+    #pager {
+      justify-content: center;
+      margin: 20px auto;
+    }
+    footer {
+      padding: 14px 0 38px;
+      color: var(--light);
+      font-size: 13px;
+      max-width: 850px;
+    }
+    #selection {
+      font-size: 13px;
+      color: #48536b;
+    }
+    @media (max-width: 850px) {
+      .tools {
+        grid-template-columns: 1fr 1fr;
+      }
+      .tools label:first-child {
+        grid-column: 1/-1;
+      }
+      .row > summary {
+        grid-template-columns: repeat(3, 1fr) 25px;
+        gap: 10px;
+      }
+      .who {
+        grid-column: 1/-1;
+      }
+      .columns {
+        display: none;
+      }
+      .offer {
+        grid-template-columns: 1fr 1fr;
+      }
+      .offer > div:nth-child(2) {
+        grid-row: 2;
+        grid-column: 1/-1;
+      }
+      .metric {
+        padding: 0 14px;
+      }
+      .amount {
+        font-size: 14px;
+      }
+      .meter {
+        row-gap: 12px;
+      }
+    }
+    @media (max-width: 530px) {
+      nav {
+        padding-bottom: 12px;
+      }
+      header p,
+      .columns {
+        display: none;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 10px 0;
+      }
+      .metric strong {
+        font-size: 20px;
+      }
+      .meter {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .metric,
+      .metric:first-child {
+        border: 0;
+        padding: 0;
+      }
+      .row > summary,
+      .panel {
+        padding: 12px;
+      }
+      .row > summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 22px;
+        gap: 5px;
+      }
+      .amount {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .amount small {
+        font-size: 11px;
+      }
+      .code {
+        display: inline-block;
+        margin: 4px;
+      }
+      .plus {
+        height: 22px;
+        line-height: 22px;
+      }
+      .tools {
+        gap: 8px;
+      }
+      .offer > div:nth-child(4) {
+        grid-row: 3;
+        grid-column: 1/-1;
+      }
+      .brand {
+        font-size: 14px;
+      }
+    }
+    @media print {
+      header {
+        background: white;
+        color: black;
+      }
+      header p,
+      nav small,
+      .metric span,
+      .metric strong {
+        color: black;
+      }
+      .tools,
+      .actions,
+      #pager,
+      .plus {
+        display: none;
+      }
+      .row {
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap">
+      <nav>
+        <div class="brand">
+          <svg aria-hidden="true" width="33" height="33" viewBox="0 0 36 36">
+            <path d="M4 5h17l13 13-16 16L4 20z" fill="#c9fa9d" />
+            <circle cx="11" cy="12" r="2.8" fill="#17233b" />
+            <path
+              d="m14 21 4 4 9-10"
+              fill="none"
+              stroke="#17233b"
+              stroke-width="2.7"
+            /></svg
+          >Figure Price Check
+        </div>
+        <small id="date"></small>
+      </nav>
+      <h1 id="heading">Compare listings</h1>
+      <p id="intro"></p>
+      <div class="meter" id="meter"></div>
+    </div>
+  </header>
+  <main>
+    <div class="tools">
+      <label
+        >Search<input
+          type="search"
+          id="query"
+          placeholder="Figure, model number, MFC ID or barcode"
+      /></label>
+      <label
+        >Collection<select id="scope">
+          <option value="">All entries</option>
+        </select></label
+      >
+      <label
+        >Source<select id="shop">
+          <option value="">All sources</option>
+        </select></label
+      >
+      <label
+        >Condition<select id="condition">
+          <option value="">All conditions</option>
+          <option value="new">New</option>
+          <option value="preowned">Pre-owned</option>
+          <option value="unspecified">Unspecified</option>
+        </select></label
+      >
+      <label
+        >Order<select id="sort">
+          <option value="">Best evidence</option>
+          <option value="original">Original order</option>
+          <option value="alpha">Name A–Z</option>
+          <option value="up">Price ↑</option>
+          <option value="down">Price ↓</option>
+        </select></label
+      >
+    </div>
+    <div class="actions">
+      <div class="keys" id="keys"></div>
+      <button id="reset">Reset filters</button>
+    </div>
+    <div class="flex">
+      <b id="count" aria-live="polite"></b>
+      <div class="keys">
+        <select
+          aria-label="Price currency"
+          title="Currency for matched prices and sorting"
+          id="cur"
+        ></select
+        ><button id="expand">Expand page</button>
+      </div>
+    </div>
+    <div id="context"></div>
+    <div id="selection"></div>
+    <div class="columns">
+      <span>Release / evidence</span><span>New</span><span>Pre-owned</span
+      ><span>Other evidence</span>
+    </div>
+    <div id="rows"></div>
+    <div class="keys" id="pager"></div>
+    <footer>
+      Open a row to see its sources and availability. The main columns use the
+      lowest consistent in-stock listing per condition and currency with a
+      matching GTIN. Other evidence includes SKU matches, provisional search
+      prices, sales and reference averages. Check the physical edition before
+      using a quote. A dash means no comparable amount. Figures are per unit
+      unless stated otherwise. No background updates.
+    </footer>
+  </main>
+  <script type="application/json" id="data">
+    __DATA__
+  </script>
+  <script>
+    "use strict";
+    const model = JSON.parse(document.getElementById("data").textContent),
+      items = model.items;
+    const el = (id) => document.getElementById(id),
+      esc = (v) =>
+        String(v ?? "").replace(
+          /[&<>"']/g,
+          (c) => "&#" + c.charCodeAt(0) + ";",
+        );
+    const flat = (x) =>
+      String(x)
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    const unique = (a) => [...new Set(a.filter(Boolean))].sort();
+    const cash = (p, c) =>
+      p == null
+        ? "—"
+        : c +
+          " " +
+          p.toLocaleString("en-US", {
+            minimumFractionDigits: c === "JPY" || c === "CLP" ? 0 : 2,
+            maximumFractionDigits: 2,
+          });
+    const money = (o) => cash(o.price, o.currency);
+    const link = (u, label) =>
+      u && /^https:\/\//.test(u)
+        ? '<a href="' +
+          esc(u) +
+          '" target="_blank" rel="noopener noreferrer">' +
+          esc(label) +
+          " ↗</a>"
+        : esc(label);
+    const label = (s) => String(s).replaceAll("_", " ");
+    const eligible = (o) =>
+      o.quality === "matched" && o.stock === "in_stock" && o.price > 0;
+    const all = items.flatMap((i) => i.checks),
+      single = items.length === 1;
+    const options = (id, arr) =>
+      arr.forEach((v) => el(id).add(new Option(v, v)));
+    options("scope", unique(items.map((i) => i.status)));
+    options("shop", unique(all.map((o) => o.store)));
+    let currencies = unique(all.filter((o) => o.price).map((o) => o.currency));
+    options("cur", currencies.length ? currencies : ["No amounts"]);
+    const initial = currencies.includes("USD") ? "USD" : el("cur").value;
+    const defaultScope = items.some((i) => i.status === "Owned") ? "Owned" : "";
+    let mode = "All",
+      page = 0,
+      expanded = single;
+    const size = 20;
+    el("date").textContent = model.generated
+      ? "Snapshot / " + model.generated.slice(0, 10) + " UTC"
+      : "Local comparison";
+    if (single) el("heading").textContent = items[0].title;
+    el("intro").textContent = single
+      ? "Check the edition, stock and source for each price."
+      : "Compare the same release across stores. Open any entry for the original prices and links.";
+    const modes = [
+      "All",
+      "GTIN match",
+      "Other prices",
+      "No price",
+      "Shared codes",
+      "Preorders",
+    ];
+    function reset() {
+      el("scope").value = defaultScope;
+      el("cur").value = initial;
+      for (const id of ["query", "shop", "condition", "sort"])
+        el(id).value = "";
+      mode = "All";
+      expanded = single;
+      refresh();
+    }
+    function refresh() {
+      page = 0;
+      draw();
+    }
+    function summary(i) {
+      const list = i.checks.filter(
+        (o) =>
+          (!el("shop").value || el("shop").value === o.store) &&
+          (!el("condition").value || o.condition === el("condition").value),
+      );
+      const good = list.filter(eligible),
+        has = list.some((o) => o.price);
+      const type = good.length
+        ? "GTIN match"
+        : has
+          ? "Other prices"
+          : "No price";
+      const pick = (c) =>
+        good
+          .filter((o) => o.currency === el("cur").value && o.condition === c)
+          .sort((a, b) => a.price - b.price)[0];
+      const low = good
+        .filter(
+          (o) =>
+            o.currency === el("cur").value &&
+            ["new", "preowned"].includes(o.condition),
+        )
+        .map((o) => o.price);
+      return {
+        i,
+        list,
+        good,
+        type,
+        has,
+        new: pick("new"),
+        used: pick("preowned"),
+        sort: low.length ? Math.min(...low) : null,
+      };
+    }
+    function price(o, t) {
+      return (
+        '<div class="amount">' +
+        (o ? "<b>" + esc(money(o)) + "</b>" : '<span class="empty">—</span>') +
+        "<small>" +
+        esc(t) +
+        "</small></div>"
+      );
+    }
+    function detail(o) {
+      let v = o.price ? esc(money(o)) : "—";
+      if (eligible(o) && model.extra != null)
+        v +=
+          "<small>+" +
+          esc(model.extra) +
+          "% estimate<br>" +
+          esc(cash(o.price * (1 + model.extra / 100), o.currency)) +
+          "</small>";
+      return (
+        '<div class="offer"><div>' +
+        link(o.url, o.store) +
+        "<small>" +
+        esc(o.date) +
+        "</small></div><div>" +
+        esc(o.title || label(o.stock)) +
+        "<small>" +
+        esc(o.note) +
+        "</small></div><div><b>" +
+        esc(label(o.stock)) +
+        "</b><small>" +
+        esc(label(o.condition)) +
+        " / " +
+        esc(label(o.quality)) +
+        "</small></div><div><b>" +
+        v +
+        "</b></div></div>"
+      );
+    }
+    function row(x) {
+      const i = x.i,
+        extra = x.list.filter((o) => o.price && ![x.new, x.used].includes(o));
+      const info =
+        extra.length === 1
+          ? price(extra[0], label(extra[0].quality))
+          : extra.length
+            ? '<div class="amount"><b>' +
+              extra.length +
+              "</b><small>Other prices</small></div>"
+            : price(null, "Other prices");
+      const ref = /^[0-9]+$/.test(i.id)
+        ? link("https://myfigurecollection.net/item/" + i.id, "MFC " + i.id)
+        : "";
+      const listing = x.list
+        .slice()
+        .sort(
+          (a, b) =>
+            Number(eligible(b)) - Number(eligible(a)) ||
+            Number(!!b.price) - Number(!!a.price),
+        );
+      return (
+        '<details class="row" ' +
+        (expanded ? "open" : "") +
+        '><summary><div class="who"><span class="flag ' +
+        (x.good.length ? "ok" : x.has ? "guide" : "warn") +
+        '">' +
+        x.type +
+        '</span><span class="code">' +
+        esc(
+          [
+            i.status,
+            i.id ? "#" + i.id : "",
+            i.count > 1 ? "×" + i.count : "",
+            i.route === "shared" ? "Shared code" : "",
+          ]
+            .filter(Boolean)
+            .join(" / "),
+        ) +
+        "</span><h2>" +
+        esc(i.title) +
+        "</h2><small>" +
+        esc([i.category, i.jan || label(i.route)].filter(Boolean).join(" / ")) +
+        "</small></div>" +
+        price(x.new, "New") +
+        price(x.used, "Pre-owned") +
+        info +
+        '<span class="plus"></span></summary><div class="panel">' +
+        ref +
+        " " +
+        esc(i.note) +
+        (i.baseline
+          ? " <small>Recorded in MFC " +
+            esc(cash(i.baseline, "USD")) +
+            "</small>"
+          : "") +
+        (listing.map(detail).join("") ||
+          "<p>No listing recorded. Check the release by name.</p>") +
+        "</div></details>"
+      );
+    }
+    function draw() {
+      const q = flat(el("query").value).trim().split(/\s+/),
+        scope = el("scope").value,
+        sort = el("sort").value;
+      let base = items
+        .filter(
+          (i) =>
+            (!scope || i.status === scope) &&
+            q.every((t) =>
+              flat(
+                [i.id, i.title, i.category, i.jan, i.note].join(" "),
+              ).includes(t),
+            ),
+        )
+        .map(summary)
+        .filter(
+          (x) => x.list.length || (!el("shop").value && !el("condition").value),
+        );
+      const match = (x, v) =>
+        v === "All" ||
+        x.type === v ||
+        (v === "Shared codes" && x.i.route === "shared") ||
+        (v === "Preorders" &&
+          x.list.some((o) => o.stock.startsWith("preorder")));
+      let view = base.filter((x) => match(x, mode));
+      el("keys").innerHTML = modes
+        .map(
+          (v) =>
+            '<button aria-pressed="' +
+            (v === mode) +
+            '" data-mode="' +
+            v +
+            '">' +
+            v +
+            " " +
+            base.filter((x) => match(x, v)).length +
+            "</button>",
+        )
+        .join("");
+      el("keys")
+        .querySelectorAll("button")
+        .forEach(
+          (b) =>
+            (b.onclick = () => {
+              mode = b.dataset.mode;
+              refresh();
+            }),
+        );
+      if (!sort)
+        view.sort(
+          (a, b) =>
+            Number(!!b.new && !!b.used) - Number(!!a.new && !!a.used) ||
+            b.good.length - a.good.length ||
+            Number(b.has) - Number(a.has),
+        );
+      if (sort === "alpha")
+        view.sort((a, b) => a.i.title.localeCompare(b.i.title));
+      if (sort === "up" || sort === "down")
+        view.sort((a, b) =>
+          a.sort == null
+            ? Number(b.sort != null)
+            : b.sort == null
+              ? -1
+              : (sort === "up" ? 1 : -1) * (a.sort - b.sort),
+        );
+      const metric = (n, v) =>
+        '<div class="metric"><strong>' +
+        n +
+        "</strong><span>" +
+        v +
+        "</span></div>";
+      el("meter").innerHTML =
+        metric(view.length, "Entries shown") +
+        metric(
+          view.reduce((n, x) => n + x.i.count, 0),
+          "Units",
+        ) +
+        metric(view.filter((x) => x.good.length).length, "With GTIN offers") +
+        metric(view.filter((x) => !x.has).length, "Without a price");
+      el("count").textContent =
+        view.length + " of " + items.length + " entries";
+      el("expand").textContent = expanded ? "Collapse page" : "Expand page";
+      el("context").textContent = model.context || "";
+      const subtotals = [];
+      if (scope === "Owned")
+        for (const [key, name] of [
+          ["new", "New"],
+          ["used", "Pre-owned"],
+        ]) {
+          const rows = view.filter((x) => x[key] && x.i.route === "barcode");
+          if (!rows.length) continue;
+          const total = rows.reduce(
+            (sum, x) => sum + x[key].price * x.i.count,
+            0,
+          );
+          subtotals.push(
+            name +
+              " (" +
+              rows.length +
+              " entries) " +
+              cash(total, el("cur").value) +
+              (model.extra != null
+                ? " / +" +
+                  model.extra +
+                  "% " +
+                  cash(total * (1 + model.extra / 100), el("cur").value)
+                : ""),
+          );
+        }
+      el("selection").textContent = subtotals.length
+        ? "Partial replacement subtotals by quantity. Conditions overlap, so keep them separate. " +
+          subtotals.join("   •   ")
+        : "Prices stay in their original currency. Sorting uses the lowest matched new or pre-owned price in the selected currency.";
+      el("rows").innerHTML =
+        view
+          .slice(page * size, (page + 1) * size)
+          .map(row)
+          .join("") ||
+        "<p>No results for these filters. Try another search or reset the filters.</p>";
+      const pages = Math.ceil(view.length / size);
+      el("pager").innerHTML =
+        pages > 1
+          ? '<button id="prev">Previous</button><span>Page ' +
+            (page + 1) +
+            " of " +
+            pages +
+            '</span><button id="next">Next</button>'
+          : "";
+      if (pages > 1) {
+        el("prev").disabled = page === 0;
+        el("next").disabled = page + 1 >= pages;
+        for (const [id, n] of [
+          ["prev", -1],
+          ["next", 1],
+        ])
+          el(id).onclick = () => {
+            page += n;
+            draw();
+            el("count").scrollIntoView({ block: "start" });
+          };
+      }
+    }
+    el("reset").onclick = reset;
+    el("expand").onclick = () => {
+      expanded = !expanded;
+      draw();
+    };
+    for (const id of ["query", "scope", "shop", "condition", "cur", "sort"])
+      el(id).addEventListener("input", refresh);
+    reset();
+  </script>
+</html>
