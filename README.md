@@ -1,101 +1,124 @@
-# Figure Price Check
+<h1 align="center">Figure Price Check</h1>
+<p align="center">Compare collectible figure prices by edition in Codex and Claude Code.</p>
 
-An agent skill for comparing collectible figures across stores and keeping a private, dated price history. Built for Codex and Claude Code. A single lookup runs locally with Python 3.9+ and its standard library. There is no hosted service, sign-in or scheduled crawler.
+<p align="center">
+  <a href="https://github.com/LucianoAdonis/figure-price-check/archive/refs/heads/main.zip"><b>Download ZIP</b></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#install">Install</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/LucianoAdonis/figure-price-check/issues">Support</a>
+</p>
 
-> Compare the Metal Build Hi-Nu Gundam, JAN 4573102629968. Separate new and used offers, verify the release and stock on the listing pages, and link every price. Tell me what remains uncertain.
+<picture>![The original Buyfinder dashboard grouped recent searches, popular figures and watchlists with price ranges.](.github/assets/buyfinder.png)</picture>
 
-The skill can work from a name, product page, barcode or MyFigureCollection export. A name starts agent research. A barcode enables the automated checks. Each store result carries its URL and original currency. Asking prices, completed sales, and estimated replacement costs stay separate.
+<p align="center">
+  <em>The original <a href="https://github.com/Alheak/buyfinder">Buyfinder by Alheak</a> inspired this project.</em>
+</p>
 
-## What runs where
+A figure and its reissue can look alike and sell for different prices. Give your agent a MyFigureCollection (MFC) link, a product page, a barcode or a name. It checks the release, compares new and pre-owned offers and keeps the store links so you can verify each price.
 
-| Task | Behavior |
-| --- | --- |
-| Automatic lookup | The Python helper looks up one public barcode at Solaris Japan, Ninoma and Kappa Hobby. It discards ambiguous search results and withholds unavailable prices. |
-| Verification | The agent checks edition, release, condition and availability. A search result is provisional and may differ from the product page. |
-| Add a figure | A local SQLite watchlist uses one entry per JAN. Separate releases can share an MFC ID. A shared barcode in an export requires review. |
-| Add a shop | The agent stages a search URL, checks one real product and records the evidence. After review, the shop becomes a search link for future research. Automatic extraction from another store requires its own tested adapter. |
-| Historical value | The agent can record a reviewed offer or completed sale. The database starts empty. It contains no legacy sales or price history. |
+> [!NOTE]
+> This independent plugin is in preview. The banner shows the original Buyfinder site. The reports below come from Figure Price Check, which uses its own code and has no access to Buyfinder's database or price history.
 
-## Choose your output
+## Quick start
 
-> Compare this release in an interactive artifact. Include the original store links and separate new and used listings.
-
-> Run my MFC export and give me Excel only. Keep the rows without a price and flag shared codes.
-
-Quick questions get a chat answer. The default visual report is one self-contained HTML file with search, store and status filters, condition, price sorting and expandable evidence. Excel-only requests produce one .xlsx with filterable Entries and Evidence tables. Both outputs use the same input. HTML uses the Python standard library. The optional Excel renderer requires Node.js with the host-provided spreadsheet runtime or a native spreadsheet skill.
-
-Try the viewer without network access from the repository root.
+Try the viewer offline with Python 3.9+ and a POSIX shell. From the root of the unzipped repository, run the following commands.
 
 ```sh
 SKILL="$PWD/plugins/figure-price-check/skills/figure-price-check"
 python3 "$SKILL/scripts/render.py" "$SKILL/assets/example.json" --output "$HOME/figure-demo.html"
 ```
 
-Replace the sample with either a single search JSON file or a batch report. See [output instructions](plugins/figure-price-check/skills/figure-price-check/references/output.md) for Excel, artifacts and the evidence rules.
+Open `figure-demo.html` in your home folder. Expand **Survey Mech 01** to see the fictional USD 129.95 new offer, the USD 86 pre-owned offer and a sold-out listing.
 
-## Try the local helper
+## Features
 
-From a checkout of this repository, run the following commands in a POSIX shell. The first performs an online search. The remaining commands use a disposable local database, including a live refresh that stores provisional observations.
+### Check the edition behind a price
+
+![An expanded release shows dated store links, matched new and pre-owned offers, and a sold-out listing with no price.](.github/assets/feature-offers.png)
+
+Solaris Japan, Ninoma and Kappa Hobby support automated searches. Each search result stays provisional until the release, stock and condition agree with the product page. Sold-out prices, asking prices and completed sales stay separate.
+
+### Review a collection without losing the gaps
+
+![The offline report separates a barcode match, a title-only price and an unpriced entry with filters for condition, source and status.](.github/assets/feature-report.png)
+
+- **Filter the report** by figure, MFC ID, store or condition. Compare prices in their original currency.
+- **Choose the output** with a short chat answer, an interactive HTML artifact or [Excel only](plugins/figure-price-check/skills/figure-price-check/references/output.md). Excel needs a compatible spreadsheet runtime.
+- **Check an [MFC export](plugins/figure-price-check/skills/figure-price-check/references/batch.md)** offline first. Live runs reuse recent results and pause a store on access limits.
+- **Keep a [local watchlist](plugins/figure-price-check/skills/figure-price-check/references/catalog.md)** with reviewed prices and sales. Add a store as a search link after checking a sample listing.
+
+## Find a missing barcode
+
+Try a public title with the same `SKILL` variable as above. This step contacts stores.
 
 ```sh
-cd plugins/figure-price-check/skills/figure-price-check
-python3 scripts/compare.py --jan 4573102629968 --expect "Metal Build"
-DB="$(mktemp -d)/demo.sqlite3"
-python3 scripts/catalog.py --db "$DB" add --jan 4573102629968 --title "Metal Build Hi-Nu Gundam"
-python3 scripts/catalog.py --db "$DB" find "Gundam"
-python3 scripts/catalog.py --db "$DB" refresh 4573102629968 --expect Gundam
-python3 scripts/catalog.py --db "$DB" history 4573102629968
+python3 "$SKILL/scripts/compare.py" --title "Metal Build Hi-Nu Gundam" --identify-only
 ```
 
-For a persistent watchlist, omit `--db`. The default location is `~/.local/share/figure-price-check/catalog.sqlite3`. See [catalogue commands and evidence checks](plugins/figure-price-check/skills/figure-price-check/references/catalog.md) and [the skill](plugins/figure-price-check/skills/figure-price-check/SKILL.md).
+Look for `state`, `jan` and the source links in `evidence`. Title discovery requires two different stores to report the same valid barcode for a matching release. Omit `--identify-only` to continue to price searches when the code resolves.
 
-## Check a collection
+| What you have | What to give the helper |
+| --- | --- |
+| Barcode on the box | `--jan 4573102629968` |
+| MFC item link | `--mfc https://myfigurecollection.net/item/1074898` |
+| A local export or previous report | Pair `--mfc 1074898` with `--csv` or `--index` and the file path |
+| A manufacturer or retailer listing | `--url` with a supported product link, or `--page` with saved HTML or Product JSON-LD |
+| MFC is unavailable | Add an explicit `--title` with the line and model, or use the product link directly |
 
-From the skill directory, validate the export offline before requesting a live run. Store the report outside this checkout. Both commands accept the same flags.
+An MFC number alone cannot reveal the barcode when the page is blocked and no local record exists. Conflicting releases stay open for review. See [barcode sources, fallback rules and examples](plugins/figure-price-check/skills/figure-price-check/references/identity.md).
 
-```sh
-python3 scripts/batch.py --csv /path/to/export.csv --out "$HOME/figure-report" --offline
-python3 scripts/batch.py --csv /path/to/export.csv --out "$HOME/figure-report"
-```
+## Install
 
-The default includes all statuses. Use `--status Owned` for owned items only. Repeat `--store solaris`, `--store ninoma` or `--store kappa` to narrow the search. The helper sends each unique valid barcode once per store, paces requests and stops that store on access challenges or rate limits. It also checks relevant product pages unless you pass `--cards-only`. Reuse the same output folder to resume. Individual results are cached for 24 hours by default. Use `--cache-hours 1` through `168` to adjust freshness. Keep each dated report in a separate folder to preserve history.
+For authorized use, install through your agent's marketplace. Choose one method per host and start a new session after installation or updates.
 
-The private `report.json` separates export rows from store evidence by barcode. It retains titles, counts, status and IDs, omitting notes and personal price fields. It never writes to your watchlist or input CSV. [How to interpret the evidence](plugins/figure-price-check/skills/figure-price-check/references/batch.md)
-
-## Plugin installation and updates
-
-For the owner and authorized users, both marketplaces point at the same [plugin directory](plugins/figure-price-check). Use one installation method per host. Start a fresh session after installation or an update.
-
-### Codex
+<details>
+<summary><strong>Codex</strong></summary>
 
 ```sh
 codex plugin marketplace add LucianoAdonis/figure-price-check
 codex plugin add figure-price-check@figure-tools
 ```
 
-Ask Codex to use `$figure-price-check`. To refresh the marketplace, run `codex plugin marketplace upgrade figure-tools` and select the updated plugin in the plugin manager. [Codex plugin guide](https://developers.openai.com/plugins/build/plugins)
+Invoke `$figure-price-check`. To update, run `codex plugin marketplace upgrade figure-tools` and select the updated plugin in the plugin manager. [Codex plugin guide](https://developers.openai.com/plugins/build/plugins)
 
-### Claude Code
+</details>
+
+<details>
+<summary><strong>Claude Code</strong></summary>
 
 ```sh
 claude plugin marketplace add LucianoAdonis/figure-price-check
 claude plugin install figure-price-check@figure-tools
 ```
 
-Invoke `/figure-price-check:figure-price-check` with the name or JAN. To update, run `claude plugin marketplace update figure-tools` followed by `claude plugin update figure-price-check@figure-tools`. [Claude Code plugin guide](https://code.claude.com/docs/en/plugins/install)
+Invoke `/figure-price-check:figure-price-check`. To update, run `claude plugin marketplace update figure-tools` followed by `claude plugin update figure-price-check@figure-tools`. [Claude Code plugin guide](https://code.claude.com/docs/en/plugins/install)
 
-## Privacy and limits
+</details>
 
-The Python search sends a public barcode to the selected stores. It never uploads an export, sign-in details or local notes. The agent may use public titles and codes for web research. Local SQLite data is unencrypted. Keep it private and outside the checkout. The skill does not buy, sell, contact sellers or bypass access controls.
+Try this prompt after installation.
 
-Availability, store currency and prices can vary by region or time. Treat a missing page, a blocked request, a sold-out product and a completed sale as distinct observations. Price estimates do not establish insurance coverage. A requested percentage allowance applies only to estimated costs, never to an actual sale.
+> Find the Metal Build Hi-Nu Gundam from its name. Show the barcode sources, check the edition and stock, and give me an HTML comparison with new and used offers. Flag anything uncertain.
 
-## Checks
+## Known limitations
 
-From the repository root, run the offline suite with `python3 -m unittest discover -s tests -v`. It uses synthetic shop markup and temporary databases. Live retailer availability is independent of those tests.
+- **Browser access** depends on the host. The Python helper sends direct HTTPS requests, without reading browser cookies or driving your signed-in session. An agent with browser tools can visit permitted sources separately. A page that opens in your browser can still block automated requests.
+- **Amazon Japan** has no automated adapter. [Amazon.co.jp's Conditions of Use](https://digprjsurvey.amazon.co.jp/csad/help/node/GLSBYFE9MGKKQXXM) exclude collection of listings and prices and automated extraction from the ordinary license. They also set agent identification and access requirements. Signing in does not grant permission. Use a price you observed manually or your own order export for purchase history.
+- **Access limits** can leave gaps. Stop on login walls, CAPTCHAs, HTTP 403 or 429. Keep blocked checks distinct from no match and sold out. A different browser session is not a fallback for a blocked request.
+- **Prices change** by region, shipping destination, condition and date. Estimates are separate from completed sales and do not establish insurance coverage.
 
-## Background and rights
+## Privacy
 
-Inspired by the comparison workflow of [Buyfinder](https://github.com/Alheak/buyfinder). This is an independent implementation with original code and no affiliation with the original service, the stores or MyFigureCollection. It contains no Buyfinder source code or database.
+The helper keeps exports and the watchlist local. Online checks send public codes, item requests or explicitly supplied search titles. [Privacy and storage](PRIVACY.md) explains what leaves your device.
 
-Copyright © 2026 LucianoAdonis. [All rights reserved](LICENSE).
+## Contributing
+
+See [Contributing](CONTRIBUTING.md) for tests and [AGENTS.md](AGENTS.md) for the repository layout. The [skill instructions](plugins/figure-price-check/skills/figure-price-check/SKILL.md) describe the research workflow.
+
+## Security
+
+Use the [private reporting instructions](SECURITY.md) for suspected vulnerabilities.
+
+## License
+
+[All rights reserved](LICENSE) © 2026 LucianoAdonis. The Buyfinder banner and third-party artwork belong to their respective owners.

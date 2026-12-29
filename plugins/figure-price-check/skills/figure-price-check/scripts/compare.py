@@ -34,15 +34,24 @@ def check_jan(code):
     return code
 
 
-def lookup(path, item):
+def mfc_id(item):
+    """Reduce an item link to digits. Never pass the original URL to a client."""
     match = re.fullmatch(
-        r"(?:https?://(?:www\.)?myfigurecollection\.net/item/)?([0-9]+)/?", item
+        r"(?:(?:https?://)?(?:(?:www|[a-z]{2})\.)?myfigurecollection\.net/item/)?"
+        r"([1-9][0-9]{0,14})/?(?:[?#][^\s]*)?",
+        item.strip(),
+        re.IGNORECASE,
     )
     if not match:
         raise Unclear("Expected an MFC item number or public /item/ URL.")
+    return match[1]
+
+
+def lookup(path, item):
+    ident = mfc_id(item)
     with open(path, encoding="utf-8-sig", newline="") as src:
         rows = list(csv.DictReader(src))
-    found = [r for r in rows if r.get("ID") == match[1]]
+    found = [r for r in rows if r.get("ID") == ident]
     if len(found) != 1:
         raise Unclear("Missing or ambiguous MFC ID in the selected export.")
     row = found[0]
@@ -56,9 +65,9 @@ def lookup(path, item):
             "Shared barcode. Verify standard, DX or other variants individually."
         )
     return check_jan(code), {
-        "id": match[1],
+        "id": ident,
         "title": row.get("Title", ""),
-        "url": "https://myfigurecollection.net/item/" + match[1],
+        "url": "https://myfigurecollection.net/item/" + ident,
     }
 
 
@@ -291,12 +300,24 @@ def search(store, code, expect=(), fetch=get_page):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    group = ap.add_mutually_exclusive_group(required=True)
-    group.add_argument("--jan", help="Public JAN/EAN/UPC/GTIN")
-    group.add_argument(
-        "--mfc", help="MFC number or public item URL, used locally with --csv"
+    ap.add_argument("--jan", help="Public JAN/EAN/UPC/GTIN")
+    ap.add_argument("--mfc", help="MFC number or item URL")
+    ap.add_argument("--csv", help="Local MFC export, not uploaded")
+    ap.add_argument("--index", help="Local batch report.json or catalogue .sqlite3")
+    ap.add_argument(
+        "--url",
+        "--product",
+        action="append",
+        default=[],
+        help="MFC item or supported HTTPS product link",
     )
-    ap.add_argument("--csv", help="MFC CSV export, not uploaded")
+    ap.add_argument("--page", help="Saved public product HTML or JSON-LD file")
+    ap.add_argument("--title", help="Public title and edition for store discovery")
+    ap.add_argument(
+        "--identify-only",
+        action="store_true",
+        help="Return barcode evidence without checking prices",
+    )
     ap.add_argument(
         "--store",
         action="append",
@@ -313,19 +334,62 @@ def main():
     )
     args = ap.parse_args()
     try:
-        if bool(args.csv) != bool(args.mfc):
-            raise Unclear("Use --csv with --mfc only.")
+        from identity import resolve
+
+        if args.csv and args.index:
+            raise Unclear("Select either --csv or --index.")
+        if not any((args.jan, args.mfc, args.url, args.page, args.title)):
+            raise Unclear("Supply --jan, --mfc, --url, --page or --title.")
+        if args.jan and any(
+            (args.mfc, args.url, args.csv, args.index, args.page, args.title)
+        ):
+            raise Unclear("Use --jan alone or resolve the release by source.")
+        urls = []
+        for url in args.url:
+            try:
+                ident = mfc_id(url)
+            except Unclear:
+                urls.append(url)
+            else:
+                if args.mfc and mfc_id(args.mfc) != ident:
+                    raise Unclear("Supply one MFC item at a time.")
+                args.mfc = ident
         if args.extra_percent is not None and (
             not args.extra_percent.is_finite() or not 0 <= args.extra_percent <= 1000
         ):
             raise Unclear("Allowance must be between 0 and 1000 percent.")
-        code, meta = (
-            lookup(args.csv, args.mfc) if args.mfc else (check_jan(args.jan), None)
-        )
+        if args.jan:
+            identity = {
+                "state": "supplied",
+                "jan": check_jan(args.jan),
+                "mfc": None,
+                "blocked": [],
+            }
+        else:
+            identity = resolve(
+                item=args.mfc,
+                local=args.csv or args.index,
+                urls=urls,
+                page=args.page,
+                title=args.title,
+                stores=args.store,
+            )
+        code, meta = identity["jan"], identity["mfc"]
+        # Preserve the requested ID as context in identity, but don't attach
+        # unverified associations to product rows in HTML or Excel.
+        if meta and not meta["title"] and code:
+            meta = None
+        if args.identify_only or not code:
+            print(json.dumps(identity, ensure_ascii=False, indent=2))
+            if not code:
+                raise SystemExit(2)
+            return
     except (OSError, ValueError, csv.Error) as err:
         ap.error(str(err))
     rows = [
         search(store, code, args.expect)
+        if STORES[store][1] not in identity["blocked"]
+        else {"store": STORES[store][0], "state": "skipped_after_stop", "offers": []}
         for store in dict.fromkeys(args.store or STORES)
     ]
     markup = args.extra_percent
@@ -341,6 +405,7 @@ def main():
             {
                 "jan": code,
                 "mfc": meta,
+                "identity": identity,
                 "checked_at": dt.datetime.now(dt.timezone.utc).isoformat(
                     timespec="seconds"
                 ),
